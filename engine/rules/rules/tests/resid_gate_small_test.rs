@@ -1,6 +1,7 @@
 //! Lowering, decline guards, and CUDA parity for `resid_gate_small`.
 
 mod resid_gate_common;
+mod scope;
 
 use resid_gate_common::{
     add_weighted, bf16_act_pins, bf16_all_pins, check_declines_prefix, check_low_limits,
@@ -473,4 +474,5 @@ fn small_knobs_override() {
         .parse("cuda_resid_gate_small:max_rows=4")
         .unwrap();
     assert!(find_small(&lower(&g, 0, &[(Rows, 8)], &dev_lo).unwrap()).is_none());
+    scope::off(g, 2, 16, &base, "cuda_resid_gate_small:max_rows=1", "");
 }

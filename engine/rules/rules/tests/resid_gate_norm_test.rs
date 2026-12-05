@@ -1,6 +1,7 @@
 //! Prefill lowering, bounds guards, and CUDA parity for `resid_gate_norm`.
 
 mod resid_gate_common;
+mod scope;
 
 use resid_gate_common::*;
 use tessera_rules as _;
@@ -365,4 +366,5 @@ fn pf_knobs_override() {
     assert!(!s0.starts_with("#define RGN_PF_"));
     assert!(!s1.starts_with("#define RGN_PF_"));
     assert!(!s1.contains("RGN_PF_MIN_BLOCKS"));
+    scope::off(g, 16, 32, &base, "cuda_resid_gate_norm:min_rows=24", "");
 }

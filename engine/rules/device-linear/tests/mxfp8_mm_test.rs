@@ -259,6 +259,7 @@ fn cuda_mxfp8_mx8_k2304() {
             (129, 512, 2304, 9, true, true, RED_E),
         ] {
             let g = if o_mx8 {
+                assert_eq!(mode, 9, "rms_gate_graph builds a sigmoid gate");
                 rms_gate_graph(&rows, k, n)
             } else {
                 mxfp8_graph(&rows, k, n, mode, false)

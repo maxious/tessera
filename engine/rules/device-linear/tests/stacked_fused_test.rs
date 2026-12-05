@@ -417,15 +417,17 @@ fn stacked_fused_parity() {
         assert!(cos > 0.9999, "{want} rows={rows} {sp:?}: cos={cos}");
     };
     let mk = |sw: bool, k: u64| (4, 128, k, k + 64, 64, sw, !sw, sw, F32);
-    for (sw, rows, sfx) in [
-        (false, 1u64, "lanes"),
-        (true, 1, "wide"),
-        (false, 8, "mma16"),
-        (true, 8, "mma16_t"),
-        (false, 64, "mma"),
-        (true, 64, "mma_t"),
+    for (sw, rows, sfx, mb) in [
+        (false, 1u64, "lanes", 5u32),
+        (true, 1, "wide", 6),
+        (false, 8, "mma16", 12),
+        (true, 8, "mma16_t", 8),
+        (false, 64, "mma", 4),
+        (true, 64, "mma_t", 4),
     ] {
+        let f = format!("{sfx}:min_blocks={mb}");
         check(mk(sw, 256), rows, &[], &[], sfx, &mut rng);
+        check(mk(sw, 256), rows, &[&f], &[], sfx, &mut rng);
     }
     let w1 = ["wide:max_k=1024"];
     let w3 = [w1[0], "mma16_t:min_rows=16", "mma_t:min_rows=64"];

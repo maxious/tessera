@@ -3,6 +3,7 @@
 mod common;
 
 use common::{cuda_platform, device_run, draw, floats_weight, packed_weight, parity, same};
+use tessera_cuda_rocm_trellis as _;
 use tessera_device_linear as _;
 use tessera_graph::{Act, Dim, DimName::Rows, F16, Graph, Stage};
 use tessera_interp::Tensor;

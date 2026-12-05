@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{cuda_plat, multi_linear_graph};
+use common::{cuda_plat, multi_graph};
 use tessera_device_linear as _;
 use tessera_gpukit::backend::Backend;
 use tessera_graph::DimName::Rows;
@@ -20,7 +20,7 @@ fn r64_smem_override_contract() {
     const MX64_DBUF_SMEM: usize = (2 * 64 * 68 + 2 * 64 * 36 + 2 * 64) * 4;
     let rows = [Dim::bounded(Rows, 64)];
     let form = named("mxfp8").expect("mxfp8 form");
-    let make_plat = |arch: &str, dyn_bytes: usize| cuda_plat(arch, 48, 273e9, dyn_bytes);
+    let make_plat = |arch: &str, dyn_bytes: usize| cuda_plat(arch, "", 48, 273e9, dyn_bytes);
 
     let check = |s: &tessera_lower::Step, want: &str, grp: usize, dyn_s: usize| {
         assert_eq!(override_entry(&s.kernel.source()), want);
@@ -177,7 +177,7 @@ fn r64_smem_override_contract() {
             "tessera_mm_mxfp8_r64_m3_sk",
         ),
     ] {
-        let g = multi_linear_graph(&rows, 2304, n, count);
+        let g = multi_graph(&rows, 2304, &vec![n; count as usize], None, false);
         let p121 = lower(
             &g,
             0,
@@ -211,7 +211,7 @@ fn r64_smem_override_contract() {
 
     // Small split multi reserves 16-byte padded static smem.
     for (k, mult) in [(2304u64, 1usize), (2560u64, 2usize)] {
-        let g_sm = multi_linear_graph(&rows, k, 512, 3);
+        let g_sm = multi_graph(&rows, k, &[512; 3], None, false);
         let p_sm = lower(
             &g_sm,
             0,
@@ -260,7 +260,7 @@ fn mxfp8_exact_rejects_prep() {
     let rows = [Dim::bounded(Rows, 64)];
     let prefill_rows = [Dim::bounded(Rows, 2048)];
     let form = named("mxfp8").expect("mxfp8 form");
-    let rtx5090 = cuda_plat("sm_120", 170, 1792e9, 99 * 1024);
+    let rtx5090 = cuda_plat("sm_120", "", 170, 1792e9, 99 * 1024);
     let dev_exact = Device::default().on(rtx5090).pinned(Pins::all(form));
 
     let base_epi = linear(&rows, 2304, 2048);
@@ -299,7 +299,7 @@ fn mxfp8_exact_rejects_prep() {
     );
 
     // Exact rejects lossy prep multi_mx8 rules.
-    let g_multi = multi_linear_graph(&rows, 2304, 1024, 3);
+    let g_multi = multi_graph(&rows, 2304, &[1024; 3], None, false);
     for rule in ["fast_mm_multi_mx8", "fast_mm_multi_mx8_wide"] {
         let pm = lower(
             &g_multi,
